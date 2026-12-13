@@ -11,8 +11,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': { target: 'http://localhost:8080', changeOrigin: true },
-      '/internal': { target: 'http://localhost:8080', changeOrigin: true },
-      '/ops': { target: 'http://localhost:8080', changeOrigin: true }
+      '/sse': { target: 'http://localhost:8080', changeOrigin: true }
     }
   }
 })
