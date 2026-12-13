@@ -1,4 +1,4 @@
-﻿package com.contest.search;
+package com.contest.search;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

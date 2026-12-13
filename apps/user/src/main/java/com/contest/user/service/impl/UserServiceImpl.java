@@ -1,4 +1,4 @@
-﻿package com.contest.user.service.impl;
+package com.contest.user.service.impl;
 
 import com.contest.user.service.UserService;
 import org.springframework.stereotype.Service;

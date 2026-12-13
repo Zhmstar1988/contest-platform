@@ -1,4 +1,4 @@
-﻿package com.contest.notification.controller;
+package com.contest.notification.controller;
 
 import com.contest.common.Result;
 import com.contest.common.annotation.RequireRole;

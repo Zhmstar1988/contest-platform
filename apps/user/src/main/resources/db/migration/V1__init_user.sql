@@ -1,4 +1,4 @@
-﻿-- User initial schema
+-- User initial schema
 CREATE TABLE IF NOT EXISTS sample_user (
     id BIGINT NOT NULL PRIMARY KEY,
     name VARCHAR(128) NOT NULL,

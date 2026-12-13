@@ -1,4 +1,4 @@
-﻿package com.contest.gateway.service;
+package com.contest.gateway.service;
 
 public interface GatewayService {
     String getName();

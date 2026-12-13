@@ -1,4 +1,4 @@
-﻿-- Project initial schema
+-- Project initial schema
 CREATE TABLE IF NOT EXISTS sample_project (
     id BIGINT NOT NULL PRIMARY KEY,
     name VARCHAR(128) NOT NULL,

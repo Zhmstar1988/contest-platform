@@ -1,4 +1,4 @@
-﻿package com.contest.auth;
+package com.contest.auth;
 
 import org.springframework.context.annotation.Configuration;
 

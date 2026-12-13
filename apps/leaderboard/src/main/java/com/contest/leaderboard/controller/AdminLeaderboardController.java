@@ -1,4 +1,4 @@
-﻿package com.contest.leaderboard.controller;
+package com.contest.leaderboard.controller;
 
 import com.contest.common.Result;
 import com.contest.common.annotation.RequireRole;

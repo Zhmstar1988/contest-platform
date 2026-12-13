@@ -7,6 +7,7 @@ import com.contest.submission.mapper.SubmissionMapper;
 import com.contest.submission.service.SubmissionService;
 import com.contest.submission.service.dto.CreateSubmissionDTO;
 import com.contest.submission.service.dto.CreateSubmissionResult;
+import io.seata.spring.annotation.GlobalTransactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -45,6 +46,7 @@ public class SubmissionServiceImpl implements SubmissionService {
     public String getName() { return "submission-service"; }
 
     @Override
+    @GlobalTransactional(name = "submission.create", timeoutMills = 120000)
     @Transactional(rollbackFor = Exception.class)
     public CreateSubmissionResult createSubmission(CreateSubmissionDTO dto) {
         // 1. (Feign) 校验 Team 成员 —— 所有成员已注册且属于同一 contest

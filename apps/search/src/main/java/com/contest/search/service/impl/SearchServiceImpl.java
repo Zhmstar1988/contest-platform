@@ -1,4 +1,4 @@
-﻿package com.contest.search.service.impl;
+package com.contest.search.service.impl;
 
 import com.contest.search.service.SearchService;
 import org.springframework.stereotype.Service;

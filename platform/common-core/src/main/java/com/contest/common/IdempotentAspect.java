@@ -1,4 +1,4 @@
-﻿package com.contest.common;
+package com.contest.common;
 
 import com.contest.common.annotation.Idempotent;
 import org.aspectj.lang.ProceedingJoinPoint;

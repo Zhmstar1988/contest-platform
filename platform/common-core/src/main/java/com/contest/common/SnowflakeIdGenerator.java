@@ -1,4 +1,4 @@
-﻿package com.contest.common;
+package com.contest.common;
 
 public class SnowflakeIdGenerator {
     private final long epoch = 1672531200000L; // 2023-01-01

@@ -1,4 +1,4 @@
-﻿package com.contest.gateway.service.impl;
+package com.contest.gateway.service.impl;
 
 import com.contest.gateway.service.GatewayService;
 import org.springframework.stereotype.Service;

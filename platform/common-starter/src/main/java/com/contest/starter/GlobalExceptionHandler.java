@@ -1,4 +1,4 @@
-﻿package com.contest.starter;
+package com.contest.starter;
 
 import com.contest.common.BizException;
 import com.contest.common.ErrorCode;

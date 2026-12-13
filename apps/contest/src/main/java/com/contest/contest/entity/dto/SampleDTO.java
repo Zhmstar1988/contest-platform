@@ -1,4 +1,4 @@
-﻿package com.contest.contest.entity.dto;
+package com.contest.contest.entity.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

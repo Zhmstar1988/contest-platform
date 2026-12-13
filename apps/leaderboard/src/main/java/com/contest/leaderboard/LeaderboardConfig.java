@@ -1,4 +1,4 @@
-﻿package com.contest.leaderboard;
+package com.contest.leaderboard;
 
 import org.springframework.context.annotation.Configuration;
 

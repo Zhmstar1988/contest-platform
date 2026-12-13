@@ -1,4 +1,4 @@
-﻿package com.contest.notification;
+package com.contest.notification;
 
 import org.springframework.context.annotation.Configuration;
 

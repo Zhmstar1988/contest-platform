@@ -1,4 +1,4 @@
-﻿-- Gateway initial schema
+-- Gateway initial schema
 CREATE TABLE IF NOT EXISTS sample_gateway (
     id BIGINT NOT NULL PRIMARY KEY,
     name VARCHAR(128) NOT NULL,

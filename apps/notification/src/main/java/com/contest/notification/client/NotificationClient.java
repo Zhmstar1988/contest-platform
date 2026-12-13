@@ -1,4 +1,4 @@
-﻿package com.contest.notification.client;
+package com.contest.notification.client;
 
 import com.contest.common.Result;
 import org.springframework.cloud.openfeign.FeignClient;

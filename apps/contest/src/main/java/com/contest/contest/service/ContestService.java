@@ -10,4 +10,5 @@ public interface ContestService {
     List<ContestDO> listContests(String category, String status, int page, int size);
     ContestDO detail(Long id);
     List<RegistrationError> validateRegistration(RegistrationDTO dto);
+    ContestDO publish(Long id);
 }

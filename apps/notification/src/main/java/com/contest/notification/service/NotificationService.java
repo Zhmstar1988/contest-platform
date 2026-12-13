@@ -1,4 +1,4 @@
-﻿package com.contest.notification.service;
+package com.contest.notification.service;
 
 public interface NotificationService {
     String getName();

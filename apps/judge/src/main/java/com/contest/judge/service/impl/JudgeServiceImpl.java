@@ -9,6 +9,7 @@ import com.contest.judge.service.JudgeService;
 import com.contest.judge.service.dto.AssignResult;
 import com.contest.judge.service.dto.ScoreSubmitDTO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import io.seata.spring.annotation.GlobalTransactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -46,6 +47,7 @@ public class JudgeServiceImpl implements JudgeService {
      *   b. judge 当前负载 >= ceil(totalSubmissions / totalJudges) → SKIP
      */
     @Override
+    @GlobalTransactional(name = "judge.assign", timeoutMills = 120000)
     @Transactional(rollbackFor = Exception.class)
     public AssignResult assignJudges(Long contestId) {
         // 1. 加载 submission 列表 (简化版 —— 实际 Feign submission 服务拉)
@@ -117,6 +119,7 @@ public class JudgeServiceImpl implements JudgeService {
      * 提交打分: SETNX 防幂等 + 加权平均 + Redis ZADD Leaderboard
      */
     @Override
+    @GlobalTransactional(name = "judge.score.submit", timeoutMills = 120000)
     @Transactional(rollbackFor = Exception.class)
     public Object submitScore(ScoreSubmitDTO dto) {
         // 1. SETNX 幂等: score_submit:{judgeId}:{submissionId}:{dimensionId}

@@ -1,4 +1,4 @@
-﻿package com.contest.starter;
+package com.contest.starter;
 
 import com.contest.common.*;
 import org.mybatis.spring.annotation.MapperScan;

@@ -1,4 +1,4 @@
-﻿package com.contest.team;
+package com.contest.team;
 
 import org.springframework.context.annotation.Configuration;
 

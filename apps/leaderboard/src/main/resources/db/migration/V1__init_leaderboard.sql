@@ -1,4 +1,4 @@
-﻿-- Leaderboard initial schema
+-- Leaderboard initial schema
 CREATE TABLE IF NOT EXISTS sample_leaderboard (
     id BIGINT NOT NULL PRIMARY KEY,
     name VARCHAR(128) NOT NULL,

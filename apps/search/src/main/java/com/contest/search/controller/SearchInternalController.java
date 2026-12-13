@@ -1,4 +1,4 @@
-﻿package com.contest.search.controller;
+package com.contest.search.controller;
 
 import com.contest.common.Result;
 import org.springframework.web.bind.annotation.*;

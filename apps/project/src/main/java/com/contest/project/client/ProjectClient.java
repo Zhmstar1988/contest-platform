@@ -1,4 +1,4 @@
-﻿package com.contest.project.client;
+package com.contest.project.client;
 
 import com.contest.common.Result;
 import org.springframework.cloud.openfeign.FeignClient;

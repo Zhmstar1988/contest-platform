@@ -1,4 +1,4 @@
-﻿package com.contest.ops;
+package com.contest.ops;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

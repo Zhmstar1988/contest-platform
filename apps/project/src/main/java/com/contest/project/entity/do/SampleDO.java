@@ -1,12 +1,10 @@
-﻿package com.contest.project.entity.do;
+package com.contest.project.entity;
 
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("sample_project")
 public class SampleDO extends BaseDO {
     private String name;
     private Integer status;

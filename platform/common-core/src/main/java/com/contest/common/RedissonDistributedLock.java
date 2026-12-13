@@ -1,4 +1,4 @@
-﻿package com.contest.common;
+package com.contest.common;
 
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;

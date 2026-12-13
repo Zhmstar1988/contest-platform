@@ -1,8 +1,4 @@
-﻿package com.contest.search.dao;
+package com.contest.search.dao;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.contest.search.entity.do.SampleDO;
-import org.apache.ibatis.annotations.Mapper;
-
-@Mapper
-public interface SampleMapper extends BaseMapper<SampleDO> {}
+public interface SampleMapper {
+}

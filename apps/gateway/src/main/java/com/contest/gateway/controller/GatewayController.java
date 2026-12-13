@@ -1,4 +1,4 @@
-﻿package com.contest.gateway.controller;
+package com.contest.gateway.controller;
 
 import com.contest.common.Result;
 import org.springframework.web.bind.annotation.*;

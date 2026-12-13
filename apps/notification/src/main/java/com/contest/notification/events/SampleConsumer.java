@@ -1,4 +1,4 @@
-﻿package com.contest.notification.events;
+package com.contest.notification.events;
 
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;

@@ -1,4 +1,4 @@
-﻿package com.contest.leaderboard;
+package com.contest.leaderboard;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

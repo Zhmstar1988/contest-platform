@@ -1,4 +1,4 @@
-﻿package com.contest.ops.service;
+package com.contest.ops.service;
 
 public interface OpsService {
     String getName();

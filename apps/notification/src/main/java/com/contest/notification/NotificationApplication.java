@@ -1,4 +1,4 @@
-﻿package com.contest.notification;
+package com.contest.notification;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

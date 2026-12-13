@@ -1,4 +1,4 @@
-﻿package com.contest.judge;
+package com.contest.judge;
 
 import org.springframework.context.annotation.Configuration;
 

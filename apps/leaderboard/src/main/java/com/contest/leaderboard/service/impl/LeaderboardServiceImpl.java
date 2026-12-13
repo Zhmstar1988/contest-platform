@@ -4,7 +4,7 @@ import com.contest.common.ContestRedisKey;
 import com.contest.leaderboard.entity.LeaderboardSnapshotDO;
 import com.contest.leaderboard.mapper.LeaderboardSnapshotMapper;
 import com.contest.leaderboard.service.LeaderboardService;
-import com.contest.leaderboard.service.dto.LeaderboardItem;
+import com.contest.leaderboard.service.LeaderboardItem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;

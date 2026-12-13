@@ -1,4 +1,4 @@
-﻿package com.contest.common;
+package com.contest.common;
 
 import org.slf4j.MDC;
 import java.util.UUID;

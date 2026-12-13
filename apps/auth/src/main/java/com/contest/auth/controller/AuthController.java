@@ -1,4 +1,4 @@
-﻿package com.contest.auth.controller;
+package com.contest.auth.controller;
 
 import com.contest.common.Result;
 import org.springframework.web.bind.annotation.*;

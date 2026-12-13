@@ -1,4 +1,4 @@
-﻿package com.contest.team.controller;
+package com.contest.team.controller;
 
 import com.contest.common.Result;
 import org.springframework.web.bind.annotation.*;

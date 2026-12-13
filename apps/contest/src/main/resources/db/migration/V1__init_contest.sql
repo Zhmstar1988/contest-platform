@@ -1,4 +1,4 @@
-﻿-- Contest initial schema
+-- Contest initial schema
 CREATE TABLE IF NOT EXISTS sample_contest (
     id BIGINT NOT NULL PRIMARY KEY,
     name VARCHAR(128) NOT NULL,

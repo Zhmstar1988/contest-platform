@@ -1,4 +1,4 @@
-﻿-- Notification initial schema
+-- Notification initial schema
 CREATE TABLE IF NOT EXISTS sample_notification (
     id BIGINT NOT NULL PRIMARY KEY,
     name VARCHAR(128) NOT NULL,

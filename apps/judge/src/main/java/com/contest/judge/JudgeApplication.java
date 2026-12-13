@@ -1,4 +1,4 @@
-﻿package com.contest.judge;
+package com.contest.judge;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

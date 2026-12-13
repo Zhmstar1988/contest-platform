@@ -1,4 +1,4 @@
-﻿package com.contest.common.annotation;
+package com.contest.common.annotation;
 
 import java.lang.annotation.*;
 

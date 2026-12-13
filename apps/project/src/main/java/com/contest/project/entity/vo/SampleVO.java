@@ -1,4 +1,4 @@
-﻿package com.contest.project.entity.vo;
+package com.contest.project.entity.vo;
 
 import lombok.Data;
 import java.time.LocalDateTime;

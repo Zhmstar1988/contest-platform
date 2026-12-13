@@ -1,4 +1,4 @@
-﻿package com.contest.submission.controller;
+package com.contest.submission.controller;
 
 import com.contest.common.Result;
 import com.contest.common.annotation.RequireRole;
