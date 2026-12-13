@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+bases: [../../base]
+images:
+  - name: contest-platform
+    newTag: "${GIT_SHA:latest}"
+patchesStrategicMerge: []
+configMapGenerator:
+  - name: contest-overrides
+    behavior: merge
+    literals:
+      - ENV=prod
+      - ISTIO_ENABLED=true
+      - HPA_MIN=6
+      - HPA_MAX=50

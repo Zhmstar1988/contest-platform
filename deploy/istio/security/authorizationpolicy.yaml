@@ -1,0 +1,15 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: contest-internal-authz
+  namespace: contest-platform
+spec:
+  action: ALLOW
+  selector: {}
+  rules:
+    - from:
+        - source:
+            namespaces: ["contest-platform"]
+    - to:
+        - operation:
+            notPaths: ["/internal/**"]

@@ -1,0 +1,66 @@
+{{- $ctx := . }}
+{{- range .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contest-{{ .name }}
+  namespace: {{ $ctx.Release.Namespace }}
+  labels:
+    app: contest-{{ .name }}
+    app.kubernetes.io/name: contest-platform
+    app.kubernetes.io/component: {{ .name }}
+    app.kubernetes.io/version: {{ $ctx.Chart.AppVersion }}
+    env: {{ $ctx.Values.global.env }}
+spec:
+  replicas: {{ .replicas }}
+  selector:
+    matchLabels:
+      app: contest-{{ .name }}
+  template:
+    metadata:
+      labels:
+        app: contest-{{ .name }}
+        version: {{ $ctx.Chart.AppVersion }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ .port }}"
+        prometheus.io/path: "/actuator/prometheus"
+    spec:
+      terminationGracePeriodSeconds: 60
+      preStop:
+        exec:
+          command: ["/bin/sh", "-c", "sleep 15"]
+      containers:
+        - name: {{ .name }}
+          image: "{{ $ctx.Values.global.imageRegistry }}/{{ .image }}:{{ $ctx.Chart.AppVersion }}"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: {{ .port }}
+              name: http
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: {{ $ctx.Values.global.env }}
+            - name: NACOS_ADDR
+              value: "nacos:8848"
+            - name: MYSQL_HOST
+              value: "mysql-primary"
+            - name: REDIS_HOST
+              value: "redis-cluster"
+            - name: ROCKETMQ_NAMESRV
+              value: "rocketmq-namesrv:9876"
+{{- if .resources }}
+          resources:
+{{ toYaml .resources | indent 12 }}
+{{- end }}
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 15
+{{- end }}

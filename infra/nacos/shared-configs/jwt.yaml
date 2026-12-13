@@ -1,0 +1,9 @@
+contest:
+  jwt:
+    issuer: contest-platform
+    audience: contest-app
+    algorithm: RS256
+    access-token-ttl: 3600
+    refresh-token-ttl: 604800
+    public-key-path: ${JWT_PUB_KEY_PATH:/etc/contest/jwt_public.pem}
+    private-key-path: ${JWT_PRI_KEY_PATH:/etc/contest/jwt_private.pem}

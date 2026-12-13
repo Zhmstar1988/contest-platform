@@ -1,0 +1,26 @@
+# Common shared config for all services
+spring:
+  profiles:
+    active: ${ENV:dev}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.contest: INFO
+    org.springframework.cloud: WARN
+
+contest:
+  ops:
+    emergency-stop: ${OPS_EMERGENCY_STOP:false}
+  env: ${ENV:dev}

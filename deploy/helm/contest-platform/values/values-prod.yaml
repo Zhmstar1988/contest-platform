@@ -1,0 +1,43 @@
+global:
+  env: prod
+  istio: { enabled: true }
+  storageClass: gp3
+
+autoscaling:
+  targetCPUUtilizationPercentage: 60
+  targetMemoryUtilizationPercentage: 75
+
+services:
+  - name: gateway
+    replicas: 8
+    hpa: { enabled: true, min: 6, max: 50 }
+  - name: auth
+    replicas: 6
+    hpa: { enabled: true, min: 6, max: 30 }
+  - name: user
+    replicas: 6
+  - name: contest
+    replicas: 8
+    hpa: { enabled: true, min: 6, max: 50 }
+  - name: team
+    replicas: 6
+  - name: project
+    replicas: 8
+    hpa: { enabled: true, min: 6, max: 30 }
+  - name: submission
+    replicas: 8
+    hpa: { enabled: true, min: 6, max: 50 }
+  - name: judge
+    replicas: 6
+  - name: leaderboard
+    replicas: 8
+    hpa: { enabled: true, min: 6, max: 30 }
+  - name: search
+    replicas: 6
+  - name: notification
+    replicas: 6
+  - name: ops
+    replicas: 3
+
+persistence:
+  size: 500Gi

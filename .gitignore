@@ -1,0 +1,36 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+!src/main/resources/*.jar
+
+# Node / Frontend
+node_modules/
+dist/
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+.settings/
+*.iml
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+*.key
+*.p12
+credentials.json
+
+# Local backup
+legacy/
+
+# Build output
+*.log
+logs/
+.tmp/

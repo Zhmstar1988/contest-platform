@@ -1,0 +1,12 @@
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+  producer:
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+    retry-times-when-send-async-failed: 2
+    retry-next-server: true
+  consumer:
+    consume-batch-size: 32
+    consume-thread-min: 4
+    consume-thread-max: 16
+    message-model: CLUSTERING

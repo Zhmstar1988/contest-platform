@@ -1,0 +1,67 @@
+﻿server:
+  port: 8087
+
+spring:
+  application:
+    name: judge
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NS:public}
+        group: CONTEST_GROUP
+      config:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NS:public}
+        group: CONTEST_GROUP
+        file-extension: yaml
+        shared-configs:
+          - data-id: common.yaml
+            group: CONTEST_GROUP
+            refresh: true
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8080}
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/contest_judge?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASS:root}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASS:}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+contest:
+  judge:
+    default-score-range: 0-100
+    default-dimensions: "创意度:30,技术实现:30,完成度:20,文档质量:10,答辩表现:10"
+    max-judges-per-submission: 5
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+  producer:
+    group: judge_PRODUCER
+
+seata:
+  enabled: true
+  application-id: judge
+  tx-service-group: judge_TX_GROUP
+  config:
+    type: nacos
+  registry:
+    type: nacos
+
+contest:
+  ops:
+    emergency-stop: ${OPS_EMERGENCY_STOP:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

@@ -1,0 +1,22 @@
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+            allow-credentials: true
+            max-age: 3600
+      default-filters:
+        - name: JwtAuthFilter
+          args:
+            issuer: contest-platform
+            public-key: ${JWT_PUB_KEY_PATH:/etc/contest/jwt_public.pem}
+            skip-paths: "/auth/login,/auth/register,/api/v1/search/**,/api/v1/contest/list"
+        - name: SentinelGatewayFilter

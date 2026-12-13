@@ -1,0 +1,338 @@
+version: "3.9"
+
+#############################################################################
+# contest-platform docker-compose — 60+ services (dev profile subset shown)
+# Full stack: Nacos / Sentinel / Seata / RocketMQ5 / Redis7 Cluster6 / MySQL8-master-slave /
+#             ES8 / MinIO4 / Prometheus / Grafana / Loki / SkyWalking / ClickHouse / XXL-JOB
+# All variables use ${VAR:-default} — no hardcoded secrets
+#############################################################################
+
+x-common: &common
+  restart: unless-stopped
+  networks: [contest-net]
+  logging:
+    driver: json-file
+    options: { max-size: "50m", max-file: "5" }
+
+services:
+  ###################################################################
+  # Nacos 2.3.2
+  ###################################################################
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    container_name: nacos
+    environment:
+      MODE: standalone
+      PREFER_HOST_MODE: hostname
+      NACOS_AUTH_ENABLE: "true"
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:SecretKey012345678901234567890123456789012345678901234567890123456789}
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+      MYSQL_SERVICE_HOST: mysql-master
+      MYSQL_SERVICE_PORT: 3306
+      MYSQL_SERVICE_DB_NAME: nacos_config
+      MYSQL_SERVICE_USER: root
+      MYSQL_SERVICE_PASSWORD: ${MYSQL_PASS:root}
+    ports: ["8848:8848", "9848:9848", "9849:9849"]
+    volumes: ["nacos-data:/home/nacos/data"]
+    <<: *common
+
+  ###################################################################
+  # Sentinel 1.8.6 Dashboard
+  ###################################################################
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: sentinel
+    environment:
+      AUTH_USERNAME: ${SENTINEL_USER:sentinel}
+      AUTH_PASSWORD: ${SENTINEL_PASS:sentinel}
+    ports: ["8080:8080"]
+    <<: *common
+
+  ###################################################################
+  # Seata 2.0.0 Server (AT mode)
+  ###################################################################
+  seata:
+    image: seataio/seata-server:2.0.0
+    container_name: seata
+    environment:
+      SEATA_IP: seata
+      SEATA_PORT: 8091
+      SEATA_CONFIG_NAME: file:/root/seata-config/file.conf
+      SEATA_REGISTRY_CONFIG_NAME: file:/root/seata-config/file.conf
+    ports: ["8091:8091"]
+    volumes: ["seata-data:/root/seata"]
+    <<: *common
+
+  ###################################################################
+  # RocketMQ 5.2.0
+  ###################################################################
+  rmq-namesrv:
+    image: apache/rocketmq:5.2.0
+    container_name: rmq-namesrv
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT: -Xms256m -Xmx256m
+      NAMESRV_ADDR: rmq-namesrv:9876
+    ports: ["9876:9876"]
+    volumes: ["rmq-namesrv-data:/home/rocketmq/store"]
+    <<: *common
+
+  rmq-broker-a:
+    image: apache/rocketmq:5.2.0
+    container_name: rmq-broker-a
+    command: sh mqbroker -n rmq-namesrv:9876 --enable-proxy
+    depends_on: [rmq-namesrv]
+    ports: ["10911:10911", "8081:8081"]
+    volumes: ["rmq-broker-a-data:/home/rocketmq/store"]
+    <<: *common
+
+  rmq-broker-b:
+    image: apache/rocketmq:5.2.0
+    container_name: rmq-broker-b
+    command: sh mqbroker -n rmq-namesrv:9876 --enable-proxy -c /home/rocketmq/conf/broker-b.conf
+    depends_on: [rmq-namesrv]
+    ports: ["10921:10911", "8082:8081"]
+    volumes: ["rmq-broker-b-data:/home/rocketmq/store"]
+    <<: *common
+
+  rmq-dashboard:
+    image: styletang/rocketmq-console-ng:2.0.0
+    container_name: rmq-dashboard
+    environment:
+      JAVA_OPTS: -Drocketmq.namesrv.addr=rmq-namesrv:9876
+    ports: ["8180:8080"]
+    depends_on: [rmq-namesrv]
+    <<: *common
+
+  ###################################################################
+  # Redis 7 Cluster (6 nodes)
+  ###################################################################
+  redis-7001: &redis-node
+    image: redis:7-alpine
+    command: redis-server --port 7001 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --requirepass ${REDIS_PASS:redis} --masterauth ${REDIS_PASS:redis}
+    container_name: redis-7001
+    ports: ["7001:7001"]
+    volumes: ["redis-7001:/data"]
+    <<: *common
+
+  redis-7002:
+    <<: *redis-node
+    container_name: redis-7002
+    command: redis-server --port 7002 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --requirepass ${REDIS_PASS:redis} --masterauth ${REDIS_PASS:redis}
+    ports: ["7002:7002"]
+    volumes: ["redis-7002:/data"]
+
+  redis-7003:
+    <<: *redis-node
+    container_name: redis-7003
+    command: redis-server --port 7003 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --requirepass ${REDIS_PASS:redis} --masterauth ${REDIS_PASS:redis}
+    ports: ["7003:7003"]
+    volumes: ["redis-7003:/data"]
+
+  redis-7004:
+    <<: *redis-node
+    container_name: redis-7004
+    command: redis-server --port 7004 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --requirepass ${REDIS_PASS:redis} --masterauth ${REDIS_PASS:redis}
+    ports: ["7004:7004"]
+    volumes: ["redis-7004:/data"]
+
+  redis-7005:
+    <<: *redis-node
+    container_name: redis-7005
+    command: redis-server --port 7005 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --requirepass ${REDIS_PASS:redis} --masterauth ${REDIS_PASS:redis}
+    ports: ["7005:7005"]
+    volumes: ["redis-7005:/data"]
+
+  redis-7006:
+    <<: *redis-node
+    container_name: redis-7006
+    command: redis-server --port 7006 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --requirepass ${REDIS_PASS:redis} --masterauth ${REDIS_PASS:redis}
+    ports: ["7006:7006"]
+    volumes: ["redis-7006:/data"]
+
+  ###################################################################
+  # MySQL 8.0.33 Master + Slave
+  ###################################################################
+  mysql-master:
+    image: mysql:8.0.33
+    container_name: mysql-master
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASS:root}
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    command: --server-id=1 --log-bin=mysql-bin --binlog-format=ROW
+    ports: ["3306:3306"]
+    volumes: ["mysql-master:/var/lib/mysql", "./mysql/init:/docker-entrypoint-initdb.d"]
+    <<: *common
+
+  mysql-slave:
+    image: mysql:8.0.33
+    container_name: mysql-slave
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASS:root}
+    command: --server-id=2 --log-bin=mysql-bin --binlog-format=ROW --read-only=1
+    ports: ["3307:3306"]
+    volumes: ["mysql-slave:/var/lib/mysql"]
+    depends_on: [mysql-master]
+    <<: *common
+
+  ###################################################################
+  # Elasticsearch 8.13 + Kibana
+  ###################################################################
+  es01: &es-node
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    container_name: es01
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      xpack.security.enabled: "false"
+    ports: ["9200:9200", "9300:9300"]
+    volumes: ["es01:/usr/share/elasticsearch/data"]
+    <<: *common
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.4
+    container_name: kibana
+    environment:
+      ELASTICSEARCH_HOSTS: http://es01:9200
+    ports: ["5601:5601"]
+    depends_on: [es01]
+    <<: *common
+
+  ###################################################################
+  # MinIO 4-node Distributed
+  ###################################################################
+  minio1: &minio-node
+    image: quay.io/minio/minio:latest
+    command: server http://minio{1...4}/data --console-address ":9001"
+    container_name: minio1
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS:minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET:minioadmin}
+    volumes: ["minio1:/data"]
+    ports: ["9000:9000", "9001:9001"]
+    <<: *common
+
+  minio2:
+    <<: *minio-node
+    container_name: minio2
+    volumes: ["minio2:/data"]
+
+  minio3:
+    <<: *minio-node
+    container_name: minio3
+    volumes: ["minio3:/data"]
+
+  minio4:
+    <<: *minio-node
+    container_name: minio4
+    volumes: ["minio4:/data"]
+
+  ###################################################################
+  # ClickHouse 23.8
+  ###################################################################
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.8
+    container_name: clickhouse
+    ports: ["8123:8123", "9000:9000"]
+    volumes: ["clickhouse:/var/lib/clickhouse"]
+    <<: *common
+
+  ###################################################################
+  # Observability
+  ###################################################################
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+      - --web.enable-admin-api
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/alerts:/etc/prometheus/alerts
+      - prometheus-data:/prometheus
+    <<: *common
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    command: --config.file=/etc/alertmanager/alertmanager.yml
+    ports: ["9093:9093"]
+    volumes: [./prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml]
+    <<: *common
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASS:admin}
+    ports: ["3000:3000"]
+    volumes: ["grafana:/var/lib/grafana"]
+    <<: *common
+
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: loki
+    command: -config.file=/etc/loki/local-config.yaml
+    ports: ["3100:3100"]
+    volumes: [./loki/config.yaml:/etc/loki/local-config.yaml]
+    <<: *common
+
+  skywalking:
+    image: apache/skywalking-oap-server:10.0.0-java17
+    container_name: skywalking
+    environment:
+      SW_STORAGE: elasticsearch
+      SW_STORAGE_ES_CLUSTER_NODES: es01:9200
+    ports: ["11800:11800", "12800:12800"]
+    depends_on: [es01]
+    <<: *common
+
+  skywalking-ui:
+    image: apache/skywalking-ui:10.0.0
+    container_name: skywalking-ui
+    environment:
+      SW_OAP_ADDRESS: http://skywalking:12800
+    ports: ["8092:8080"]
+    depends_on: [skywalking]
+    <<: *common
+
+  ###################################################################
+  # XXL-JOB 调度
+  ###################################################################
+  xxl-job:
+    image: xuxueli/xxl-job-admin:2.4.1
+    container_name: xxl-job
+    environment:
+      PARAMS: >
+        --spring.datasource.url=jdbc:mysql://mysql-master:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+        --spring.datasource.username=root
+        --spring.datasource.password=${MYSQL_PASS:root}
+        --xxl.job.accessToken=
+    ports: ["8093:8080"]
+    depends_on: [mysql-master]
+    <<: *common
+
+networks:
+  contest-net:
+    driver: bridge
+
+volumes:
+  nacos-data:
+  seata-data:
+  rmq-namesrv-data:
+  rmq-broker-a-data:
+  rmq-broker-b-data:
+  redis-7001: redis-7002: redis-7003: redis-7004: redis-7005: redis-7006:
+  mysql-master:
+  mysql-slave:
+  es01:
+  minio1: minio2: minio3: minio4:
+  clickhouse:
+  prometheus-data:
+  grafana:

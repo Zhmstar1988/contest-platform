@@ -1,0 +1,17 @@
+groups:
+  - name: contest-business
+    interval: 1m
+    rules:
+      - alert: ContestHighRegistrations
+        expr: rate(contest_registration_total[1h]) > 100
+        for: 10m
+        labels: { severity: info }
+        annotations:
+          summary: "Contest registration spike"
+
+      - alert: SubmissionSimilarityFlagged
+        expr: rate(submission_similarity_flagged_total[10m]) > 5
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Multiple similarity matches flagged"

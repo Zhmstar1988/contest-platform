@@ -1,0 +1,16 @@
+{{- $ctx := . }}
+{{- range .Values.services }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: contest-{{ .name }}
+  namespace: {{ $ctx.Release.Namespace }}
+  labels:
+    app: contest-{{ .name }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: contest-{{ .name }}
+{{- end }}

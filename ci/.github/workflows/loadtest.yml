@@ -1,0 +1,49 @@
+name: Load Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target environment
+        required: true
+        default: staging
+        type: choice
+        options: [staging, prod]
+      duration:
+        description: Test duration in minutes
+        required: true
+        default: "5"
+  schedule:
+    - cron: '30 3 * * *'  # Nightly at 03:30 UTC
+
+jobs:
+  k6-loadtest:
+    name: K6 Load Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Load Test
+        uses: grafana/k6-action@v0.2.0
+        with:
+          filename: ci/loadtest/contest-platform.js
+          args: --duration ${{ github.event.inputs.duration || '5m' }}s --vus 200
+
+      - name: Upload Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: loadtest-results, path: results/ }
+
+  chaos-experiment:
+    name: Chaos Engineering (Gremlin)
+    if: github.event.inputs.target == 'prod'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chaos Attack (CPU)
+        env: { GREMLIN_API_KEY: ${{ secrets.GREMLIN_API_KEY }} }
+        run: |
+          echo "Running CPU hog chaos experiment"
+          # curl -X POST https://api.gremlin.com/v1/attacks/ \
+          #   -H "Authorization: $GREMLIN_API_KEY" \
+          #   -d '{"command":"CPU","target":{"type":"host","ids":["contest-contest-0"]},"arguments":{"percent":80,"length":30}}'

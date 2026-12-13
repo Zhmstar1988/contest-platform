@@ -1,0 +1,73 @@
+﻿server:
+  port: 8085
+
+spring:
+  application:
+    name: project
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NS:public}
+        group: CONTEST_GROUP
+      config:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NS:public}
+        group: CONTEST_GROUP
+        file-extension: yaml
+        shared-configs:
+          - data-id: common.yaml
+            group: CONTEST_GROUP
+            refresh: true
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8080}
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/contest_project?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASS:root}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASS:}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+  elasticsearch:
+    uris: http://${ES_HOST:127.0.0.1}:9200
+  minio:
+    endpoint: http://${MINIO_HOST:127.0.0.1}:9000
+    access-key: ${MINIO_ACCESS:minioadmin}
+    secret-key: ${MINIO_SECRET:minioadmin}
+    bucket: contest-projects
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+  producer:
+    group: project_PRODUCER
+
+seata:
+  enabled: true
+  application-id: project
+  tx-service-group: project_TX_GROUP
+  config:
+    type: nacos
+  registry:
+    type: nacos
+
+contest:
+  ops:
+    emergency-stop: ${OPS_EMERGENCY_STOP:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

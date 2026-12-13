@@ -1,0 +1,6 @@
+﻿{
+  "groups": [{
+    "name": "contest",
+    "type": "com.contest.starter.ContestProperties"
+  }]
+}

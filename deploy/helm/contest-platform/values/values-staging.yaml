@@ -1,0 +1,33 @@
+global:
+  env: staging
+  istio: { enabled: true }
+
+services:
+  - name: gateway
+    replicas: 3
+    hpa: { enabled: true, min: 3, max: 10 }
+  - name: auth
+    replicas: 3
+    hpa: { enabled: true, min: 3, max: 10 }
+  - name: user
+    replicas: 3
+  - name: contest
+    replicas: 4
+    hpa: { enabled: true, min: 3, max: 20 }
+  - name: team
+    replicas: 3
+  - name: project
+    replicas: 4
+  - name: submission
+    replicas: 4
+    hpa: { enabled: true, min: 3, max: 20 }
+  - name: judge
+    replicas: 3
+  - name: leaderboard
+    replicas: 4
+  - name: search
+    replicas: 3
+  - name: notification
+    replicas: 3
+  - name: ops
+    replicas: 2

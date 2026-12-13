@@ -1,0 +1,184 @@
+// contest-platform Jenkins Declarative Pipeline
+// Checkout -> Sonar -> Test -> Build -> Push -> Deploy Dev -> Manual -> Prod x3 region -> ArgoCD -> Notify
+
+pipeline {
+    agent { kubernetes { yaml '''
+        apiVersion: v1
+        kind: Pod
+        spec:
+          containers:
+            - name: maven
+              image: maven:3.9-eclipse-temurin-17
+              command: ['cat']
+              tty: true
+              volumeMounts:
+                - name: maven-cache
+                  mountPath: /root/.m2
+            - name: docker
+              image: docker:24
+              command: ['cat']
+              tty: true
+              volumeMounts:
+                - name: docker-sock
+                  mountPath: /var/run/docker.sock
+          volumes:
+            - name: maven-cache
+              persistentVolumeClaim: { claimName: maven-cache-pvc }
+            - name: docker-sock
+              hostPath: { path: /var/run/docker.sock }
+        ''' } }
+
+    environment {
+        REGISTRY = 'ghcr.io'
+        IMAGE    = "${REGISTRY}/contest-platform/"
+        SHA      = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+        APP_VER  = '1.0.0'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+
+        stage('SonarQube Scan') {
+            when { anyOf { branch 'main'; branch 'develop'; pullRequest() } }
+            steps {
+                container('maven') {
+                    withSonarQubeEnv('Contest Platform') {
+                        sh 'mvn clean verify sonar:sonar -DskipTests'
+                    }
+                }
+            }
+        }
+
+        stage('Unit Tests') {
+            steps {
+                container('maven') { sh 'mvn clean test' }
+            }
+            post {
+                always { junit '**/target/surefire-reports/*.xml' }
+            }
+        }
+
+        stage('Integration Tests') {
+            steps {
+                container('maven') {
+                    sh 'mvn -pl apps/test -am verify -P integration-test -DskipITs=false'
+                }
+            }
+            when { expression { branch env.BRANCH_NAME == 'develop' || branch env.BRANCH_NAME == 'main' } }
+        }
+
+        stage('Build Docker Images') {
+            steps {
+                container('maven') {
+                    sh 'mvn clean package -DskipTests'
+                }
+                container('docker') {
+                    script {
+                        def services = ['gateway','auth','user','contest','team','project','submission','judge','leaderboard','search','notification','ops']
+                        services.each { svc ->
+                            sh """
+                            docker build -f apps/${svc}/Dockerfile \
+                              -t ${IMAGE}${svc}:${SHA} \
+                              -t ${IMAGE}${svc}:latest \
+                              apps/${svc}
+                            docker push ${IMAGE}${svc}:${SHA}
+                            docker push ${IMAGE}${svc}:latest
+                            """
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to Dev') {
+            steps {
+                sh "helm upgrade --install contest-platform deploy/helm/contest-platform \
+                      -f deploy/helm/contest-platform/values.yaml \
+                      -f deploy/helm/contest-platform/values/values-dev.yaml \
+                      --set imageRegistry=${REGISTRY} \
+                      --set imageTag=${SHA} \
+                      --namespace contest-dev"
+                sh 'kubectl rollout status deploy/contest-gateway -n contest-dev'
+            }
+        }
+
+        stage('Manual Approval to Staging') {
+            when { branch 'develop' }
+            steps {
+                timeout(time: 24, unit: 'HOURS') {
+                    input message: 'Approve deploy to staging?'
+                }
+            }
+        }
+
+        stage('Deploy to Staging') {
+            steps {
+                sh "helm upgrade --install contest-platform deploy/helm/contest-platform \
+                      -f deploy/helm/contest-platform/values.yaml \
+                      -f deploy/helm/contest-platform/values/values-staging.yaml \
+                      --namespace contest-staging"
+            }
+        }
+
+        stage('Load Test') {
+            when { branch 'develop' }
+            steps {
+                sh 'k6 run ci/loadtest/contest-platform.js'
+            }
+        }
+
+        stage('Manual Approval to Prod') {
+            when { branch 'main' }
+            steps {
+                timeout(time: 72, unit: 'HOURS') {
+                    input message: 'Approve deploy to PROD?'
+                }
+            }
+        }
+
+        stage('Deploy to Prod (3 regions)') {
+            when { branch 'main' }
+            parallel {
+                stage('Region CN') {
+                    steps {
+                        sh "helm upgrade contest-platform deploy/helm/contest-platform \
+                              -f deploy/helm/contest-platform/values-prod.yaml \
+                              --kube-context prod-cn"
+                    }
+                }
+                stage('Region US') {
+                    steps {
+                        sh "helm upgrade contest-platform deploy/helm/contest-platform \
+                              -f deploy/helm/contest-platform/values-prod.yaml \
+                              --kube-context prod-us"
+                    }
+                }
+                stage('Region EU') {
+                    steps {
+                        sh "helm upgrade contest-platform deploy/helm/contest-platform \
+                              -f deploy/helm/contest-platform/values-prod.yaml \
+                              --kube-context prod-eu"
+                    }
+                }
+            }
+        }
+
+        stage('ArgoCD Sync') {
+            when { branch 'main' }
+            steps { sh 'kubectl apply -f deploy/argocd/contest-platform.yaml -n argocd' }
+        }
+    }
+
+    post {
+        success {
+            dingtalk(robot: 'contest-platform', type: 'MARKDOWN',
+                title: 'Build Success', text: ["## SUCCESS\n${env.JOB_NAME} #${env.BUILD_NUMBER} [Open](${env.BUILD_URL})"])
+        }
+        failure {
+            dingtalk(robot: 'contest-platform', type: 'MARKDOWN',
+                title: 'Build FAILED', text: ["## FAILED\n${env.JOB_NAME} #${env.BUILD_NUMBER} [Open](${env.BUILD_URL})"])
+        }
+    }
+}

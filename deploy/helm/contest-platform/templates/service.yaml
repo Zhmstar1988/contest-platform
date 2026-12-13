@@ -1,0 +1,35 @@
+{{- $ctx := . }}
+{{- range .Values.services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: contest-{{ .name }}
+  namespace: {{ $ctx.Release.Namespace }}
+  labels:
+    app: contest-{{ .name }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: contest-{{ .name }}
+{{- end }}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: contest-gateway-ext
+  namespace: {{ .Release.Namespace }}
+spec:
+  type: NodePort
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080
+  selector:
+    app: contest-gateway

@@ -1,0 +1,21 @@
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASS:}
+      database: ${REDIS_DB:0}
+      timeout: 5000
+      lettuce:
+        pool:
+          max-active: 64
+          max-idle: 32
+          min-idle: 8
+          max-wait: 3000
+redisson:
+  single-server-config:
+    address: redis://${REDIS_HOST:127.0.0.1}:${REDIS_PORT:6379}
+    password: ${REDIS_PASS:}
+    database: ${REDIS_DB:0}
+    connection-minimum-idle-size: 8
+    connection-pool-size: 64

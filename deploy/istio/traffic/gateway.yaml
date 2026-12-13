@@ -1,0 +1,54 @@
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: contest-gateway
+  namespace: istio-system
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts: ["contest.example.com"]
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts: ["contest.example.com"]
+      tls:
+        credentialName: contest-platform-tls
+        mode: SIMPLE
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: contest-platform-vs
+  namespace: contest-platform
+spec:
+  hosts: ["contest.example.com"]
+  gateways: ["istio-system/contest-gateway"]
+  http:
+    - match:
+        - uri: { prefix: /api/v1/search }
+        - uri: { prefix: /api/v1/contest/list }
+      route:
+        - destination:
+            host: contest-search
+            port: { number: 8089 }
+            subset: stable
+        - destination:
+            host: contest-contest
+            port: { number: 8083 }
+            subset: canary
+          weight: 20
+        - destination:
+            host: contest-contest
+            port: { number: 8083 }
+            subset: stable
+          weight: 80
+    - route:
+        - destination:
+            host: contest-gateway
+            port: { number: 8080 }

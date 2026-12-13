@@ -1,0 +1,66 @@
+# ShardingSphere dynamic config for contest services
+# contest: 4db4tbl by contestId
+# team:    4db2tbl by contestId
+# submission: 4db16tbl by contestId
+spring:
+  shardingsphere:
+    datasource:
+      names: ds_0,ds_1,ds_2,ds_3
+      ds_0:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/contest_db_0?useUnicode=true
+        username: ${MYSQL_USER:root}
+        password: ${MYSQL_PASS:root}
+      ds_1:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/contest_db_1?useUnicode=true
+        username: ${MYSQL_USER:root}
+        password: ${MYSQL_PASS:root}
+      ds_2:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/contest_db_2?useUnicode=true
+        username: ${MYSQL_USER:root}
+        password: ${MYSQL_PASS:root}
+      ds_3:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/contest_db_3?useUnicode=true
+        username: ${MYSQL_USER:root}
+        password: ${MYSQL_PASS:root}
+    rules:
+      sharding:
+        tables:
+          contest:
+            actual-data-nodes: ds_$->{0..3}.contest_$->{0..3}
+            database-strategy:
+              standard: { sharding-column: contest_id, sharding-algorithm-name: db-hash }
+            table-strategy:
+              standard: { sharding-column: contest_id, sharding-algorithm-name: tbl-hash }
+          team:
+            actual-data-nodes: ds_$->{0..3}.team_$->{0..1}
+            database-strategy:
+              standard: { sharding-column: contest_id, sharding-algorithm-name: db-hash }
+            table-strategy:
+              standard: { sharding-column: contest_id, sharding-algorithm-name: tbl-2-hash }
+          submission:
+            actual-data-nodes: ds_$->{0..3}.submission_$->{0..15}
+            database-strategy:
+              standard: { sharding-column: contest_id, sharding-algorithm-name: db-hash }
+            table-strategy:
+              standard: { sharding-column: contest_id, sharding-algorithm-name: tbl-16-hash }
+        sharding-algorithms:
+          db-hash:
+            type: INLINE
+            props: { algorithm-expression: "ds_$->{contest_id % 4}" }
+          tbl-hash:
+            type: INLINE
+            props: { algorithm-expression: "contest_$->{contest_id % 4}" }
+          tbl-2-hash:
+            type: INLINE
+            props: { algorithm-expression: "team_$->{contest_id % 2}" }
+          tbl-16-hash:
+            type: INLINE
+            props: { algorithm-expression: "submission_$->{contest_id % 16}" }

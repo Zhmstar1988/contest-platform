@@ -1,0 +1,54 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: contest-platform
+    env: dev
+
+rule_files:
+  - "alerts/*.rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs: [{ targets: ['localhost:9090'] }]
+
+  - job_name: 'contest-services'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 'gateway:8080'
+          - 'auth:8081'
+          - 'user:8082'
+          - 'contest:8083'
+          - 'team:8084'
+          - 'project:8085'
+          - 'submission:8086'
+          - 'judge:8087'
+          - 'leaderboard:8088'
+          - 'search:8089'
+          - 'notification:8090'
+          - 'ops:8091'
+
+  - job_name: 'nacos'
+    metrics_path: /nacos/prometheus
+    static_configs: [{ targets: ['nacos:8848'] }]
+
+  - job_name: 'redis'
+    static_configs: [{ targets: ['redis_exporter:9121'] }]
+
+  - job_name: 'elasticsearch'
+    static_configs: [{ targets: ['es01:9114'] }]
+
+  - job_name: 'rocketmq'
+    static_configs: [{ targets: ['rmq-broker-a:5557'] }]
+
+  - job_name: 'mysql'
+    static_configs: [{ targets: ['mysql-master:9104'] }]
+
+  - job_name: 'skywalking'
+    static_configs: [{ targets: ['skywalking:12800'] }]

@@ -1,0 +1,116 @@
+# Default Helm values for contest-platform
+global:
+  env: dev
+  imageRegistry: ghcr.io
+  imagePullSecrets: []
+  storageClass: standard
+  istio:
+    enabled: false
+  observability:
+    enabled: true
+  tls:
+    enabled: false
+
+services:
+  - name: gateway
+    port: 8080
+    replicas: 2
+    hpa: { enabled: false }
+    image: contest-platform/gateway
+    resources:
+      limits: { cpu: 1000m, memory: 1Gi }
+      requests: { cpu: 200m, memory: 512Mi }
+
+  - name: auth
+    port: 8081
+    replicas: 2
+    hpa: { enabled: false }
+    image: contest-platform/auth
+    resources:
+      limits: { cpu: 1000m, memory: 1Gi }
+      requests: { cpu: 200m, memory: 512Mi }
+
+  - name: user
+    port: 8082
+    replicas: 2
+    hpa: { enabled: false }
+    image: contest-platform/user
+
+  - name: contest
+    port: 8083
+    replicas: 2
+    image: contest-platform/contest
+    resources:
+      limits: { cpu: 1500m, memory: 2Gi }
+
+  - name: team
+    port: 8084
+    replicas: 2
+    image: contest-platform/team
+
+  - name: project
+    port: 8085
+    replicas: 2
+    image: contest-platform/project
+    resources:
+      limits: { cpu: 1500m, memory: 2Gi }
+
+  - name: submission
+    port: 8086
+    replicas: 2
+    image: contest-platform/submission
+    resources:
+      limits: { cpu: 1500m, memory: 2Gi }
+
+  - name: judge
+    port: 8087
+    replicas: 2
+    image: contest-platform/judge
+
+  - name: leaderboard
+    port: 8088
+    replicas: 2
+    image: contest-platform/leaderboard
+    resources:
+      limits: { cpu: 2000m, memory: 2Gi }
+
+  - name: search
+    port: 8089
+    replicas: 2
+    image: contest-platform/search
+
+  - name: notification
+    port: 8090
+    replicas: 2
+    image: contest-platform/notification
+
+  - name: ops
+    port: 8091
+    replicas: 1
+    image: contest-platform/ops
+
+autoscaling:
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+istio:
+  gateway:
+    name: contest-gateway
+    host: contest.example.com
+
+networkPolicy:
+  enabled: false
+
+persistence:
+  enabled: true
+  size: 50Gi
+  accessMode: ReadWriteOnce
+
+secrets:
+  jwt:
+    privateKey: ""
+    publicKey: ""
+  mysql:
+    rootPassword: "root"
+  redis:
+    password: "redis"

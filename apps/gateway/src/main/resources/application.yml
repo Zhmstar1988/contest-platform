@@ -1,0 +1,86 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NS:public}
+        group: CONTEST_GROUP
+      config:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NS:public}
+        group: CONTEST_GROUP
+        file-extension: yaml
+        shared-configs:
+          - data-id: common.yaml
+            group: CONTEST_GROUP
+            refresh: true
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8080}
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth
+          uri: lb://auth
+          predicates: [Path=/api/v1/auth/**, /internal/auth/**]
+        - id: user
+          uri: lb://user
+          predicates: [Path=/api/v1/user/**, /internal/user/**]
+        - id: contest
+          uri: lb://contest
+          predicates: [Path=/api/v1/contest/**, /internal/contest/**]
+        - id: team
+          uri: lb://team
+          predicates: [Path=/api/v1/team/**, /internal/team/**]
+        - id: project
+          uri: lb://project
+          predicates: [Path=/api/v1/project/**, /internal/project/**]
+        - id: submission
+          uri: lb://submission
+          predicates: [Path=/api/v1/submission/**, /internal/submission/**]
+        - id: judge
+          uri: lb://judge
+          predicates: [Path=/api/v1/judge/**, /internal/judge/**]
+        - id: leaderboard
+          uri: lb://leaderboard
+          predicates: [Path=/api/v1/leaderboard/**, /internal/leaderboard/**]
+        - id: search
+          uri: lb://search
+          predicates: [Path=/api/v1/search/**, /internal/search/**]
+        - id: notification
+          uri: lb://notification
+          predicates: [Path=/api/v1/notification/**, /internal/notification/**]
+        - id: ops
+          uri: lb://ops
+          predicates: [Path=/ops/**]
+      globalfilters:
+        - name: JwtAuthFilter
+        - name: GrayTagFilter
+        - name: SentinelGatewayFilter
+
+contest:
+  jwt:
+    public-key-path: ${JWT_PUB_KEY_PATH:/etc/contest/jwt_public.pem}
+    issuer: contest-platform
+    audience: contest-app
+  ops:
+    emergency-stop: ${OPS_EMERGENCY_STOP:false}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    com.contest: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

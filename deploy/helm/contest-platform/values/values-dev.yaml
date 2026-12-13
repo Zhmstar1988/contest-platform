@@ -1,0 +1,31 @@
+global:
+  env: dev
+  istio: { enabled: false }
+
+services:
+  - name: gateway
+    replicas: 1
+    hpa: { enabled: false }
+    image: contest-platform/gateway:latest
+  - name: auth
+    replicas: 1
+  - name: user
+    replicas: 1
+  - name: contest
+    replicas: 1
+  - name: team
+    replicas: 1
+  - name: project
+    replicas: 1
+  - name: submission
+    replicas: 1
+  - name: judge
+    replicas: 1
+  - name: leaderboard
+    replicas: 1
+  - name: search
+    replicas: 1
+  - name: notification
+    replicas: 1
+  - name: ops
+    replicas: 1
