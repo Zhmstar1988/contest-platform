@@ -6,6 +6,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/internal/gateway")
 public class GatewayInternalController {
+
     @GetMapping("/health")
-    public Result<String> health() { return Result.ok("ok"); }
+    public Result<String> health() {
+        return Result.ok("ok");
+    }
 }
